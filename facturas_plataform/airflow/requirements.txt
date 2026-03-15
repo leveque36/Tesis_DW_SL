@@ -1,0 +1,4 @@
+SQLAlchemy
+pyodbc
+PyPDF2
+requests

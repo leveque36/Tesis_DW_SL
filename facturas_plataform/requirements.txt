@@ -1,0 +1,5 @@
+# libs que usa el DAG
+SQLAlchemy==2.0.29
+pyodbc==5.1.0
+PyPDF2==3.0.1
+requests==2.31.0
