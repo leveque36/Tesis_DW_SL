@@ -1,803 +1,1283 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Facturial!</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plataforma DW - Órdenes de Pago</title>
   <style>
-    :root{
-      --bg: #08080d;
-      --bg-soft: #11111a;
-      --panel: rgba(19,19,29,.84);
-      --panel-2: #151521;
-      --border: rgba(255,255,255,.08);
-      --text: #f6f7fb;
-      --muted: #b0b6ca;
-      --purple: #8b5cf6;
-      --purple-2: #6d28d9;
-      --purple-3: #c4b5fd;
-      --green: #22c55e;
-      --red: #ef4444;
-      --yellow: #f59e0b;
-      --shadow: 0 20px 60px rgba(0,0,0,.38);
+    :root {
+      --bg: #09090b;
+      --panel: #111114;
+      --panel-2: #18181b;
+      --border: #27272a;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --purple: #7c3aed;
+      --purple-2: #9333ea;
+      --purple-3: #c084fc;
+      --danger: #7f1d1d;
+      --danger-text: #fecaca;
+      --ok: #14532d;
+      --ok-text: #bbf7d0;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     }
 
-    *{ box-sizing:border-box; }
-    html,body{
-      margin:0;
-      padding:0;
-      min-height:100%;
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-      color:var(--text);
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
       background:
-        radial-gradient(circle at left top, rgba(109,40,217,.22), transparent 28%),
-        radial-gradient(circle at right top, rgba(139,92,246,.18), transparent 24%),
-        linear-gradient(180deg, #07070b 0%, #0a0a12 100%);
-    }
-    body{ min-height:100vh; }
-
-    .hidden{ display:none !important; }
-
-    /* AUTH */
-    .auth-shell{
-      min-height:100vh;
-      display:grid;
-      grid-template-columns: 1.15fr .85fr;
-    }
-    .auth-left{
-      padding:54px 52px 34px;
-      display:flex;
-      flex-direction:column;
-      justify-content:space-between;
-    }
-    .brand{
-      display:flex;
-      align-items:center;
-      gap:14px;
-    }
-    .brand-badge{
-      width:46px;
-      height:46px;
-      border-radius:16px;
-      background:linear-gradient(135deg, var(--purple), var(--purple-2));
-      box-shadow:0 14px 30px rgba(139,92,246,.32);
-      display:flex;
-      align-items:center;
-      justify-content:center;
-    }
-    .brand-badge svg{
-      width:28px;
-      height:28px;
-    }
-    .brand-title{
-      font-size:20px;
-      font-weight:900;
-    }
-    .brand-sub{
-      margin-top:2px;
-      font-size:13px;
-      color:var(--muted);
-    }
-    .auth-hero{ max-width:640px; }
-    .auth-kicker{
-      color:var(--purple-3);
-      font-size:12px;
-      font-weight:900;
-      text-transform:uppercase;
-      letter-spacing:.16em;
-      margin-bottom:18px;
-    }
-    .auth-title{
-      margin:0 0 18px;
-      font-size:58px;
-      line-height:.98;
-      font-weight:950;
-    }
-    .auth-desc{
-      margin:0;
-      max-width:560px;
-      color:var(--muted);
-      font-size:18px;
-      line-height:1.65;
-    }
-    .auth-features{
-      display:grid;
-      grid-template-columns:repeat(3,minmax(0,1fr));
-      gap:16px;
-      margin-top:34px;
-    }
-    .feature-card{
-      background:rgba(255,255,255,.03);
-      border:1px solid var(--border);
-      border-radius:18px;
-      padding:18px;
-      backdrop-filter:blur(10px);
-    }
-    .feature-card h4{
-      margin:0 0 8px;
-      font-size:15px;
-    }
-    .feature-card p{
-      margin:0;
-      font-size:13px;
-      line-height:1.5;
-      color:var(--muted);
-    }
-    .auth-footer{
-      color:var(--muted);
-      font-size:12px;
+        radial-gradient(circle at top right, rgba(124, 58, 237, 0.16), transparent 28%),
+        radial-gradient(circle at bottom left, rgba(147, 51, 234, 0.10), transparent 24%),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, Segoe UI, Arial, sans-serif;
+      min-height: 100%;
     }
 
-    .auth-right{
-      padding:34px;
-      display:flex;
-      align-items:center;
-      justify-content:center;
+    body { min-height: 100vh; }
+
+    .app-shell {
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      padding: 24px;
     }
-    .auth-card{
-      width:100%;
-      max-width:470px;
-      background:rgba(20,20,31,.9);
-      border:1px solid var(--border);
-      border-radius:28px;
-      box-shadow:var(--shadow);
-      padding:26px;
-      backdrop-filter:blur(18px);
+
+    .auth-wrap {
+      width: 100%;
+      max-width: 1120px;
+      min-height: calc(100vh - 48px);
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 24px;
     }
-    .tabs{
-      display:grid;
-      grid-template-columns:1fr 1fr;
-      background:#0f0f18;
-      border:1px solid var(--border);
-      border-radius:16px;
-      padding:6px;
-      margin-bottom:22px;
+
+    .hero-panel,
+    .form-panel,
+    .dashboard-shell,
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border: 1px solid rgba(255,255,255,0.06);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(6px);
     }
-    .tab-btn{
-      border:0;
-      background:transparent;
-      color:var(--muted);
-      padding:12px 14px;
-      border-radius:12px;
-      cursor:pointer;
-      font-weight:800;
+
+    .hero-panel {
+      border-radius: 28px;
+      padding: 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 720px;
+      background:
+        linear-gradient(180deg, rgba(124,58,237,0.10), rgba(0,0,0,0.12)),
+        var(--panel);
+      position: relative;
+      overflow: hidden;
     }
-    .tab-btn.active{
-      background:linear-gradient(135deg, rgba(139,92,246,.24), rgba(109,40,217,.22));
-      color:#fff;
+
+    .hero-panel::after {
+      content: "";
+      position: absolute;
+      inset: auto -120px -120px auto;
+      width: 320px;
+      height: 320px;
+      background: radial-gradient(circle, rgba(147, 51, 234, 0.22), transparent 70%);
+      pointer-events: none;
     }
-    .panel-title{
-      font-size:28px;
-      font-weight:900;
-      margin:0 0 6px;
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
     }
-    .panel-sub{
-      margin:0 0 22px;
-      color:var(--muted);
-      font-size:14px;
+
+    .brand-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #0f0f12, #2a1146);
+      border: 1px solid rgba(192, 132, 252, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
-    .form-grid{
-      display:grid;
-      gap:14px;
+
+    .brand-icon svg {
+      width: 34px;
+      height: 34px;
     }
-    .input, .select, .file{
-      width:100%;
-      border:1px solid var(--border);
-      background:#101019;
-      color:#fff;
-      border-radius:16px;
-      padding:14px 16px;
-      outline:none;
+
+    .brand-title {
+      font-size: 22px;
+      font-weight: 800;
     }
-    .btn{
-      border:0;
-      border-radius:16px;
-      padding:14px 16px;
-      cursor:pointer;
-      font-weight:900;
+
+    .brand-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
     }
-    .btn-primary{
-      color:white;
-      background:linear-gradient(135deg, #c084fc, #7c3aed);
-      box-shadow:0 12px 26px rgba(139,92,246,.3);
+
+    .hero-copy {
+      margin-top: 28px;
+      position: relative;
+      z-index: 1;
     }
-    .btn-soft{
-      background: rgba(255,255,255,.05);
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(124, 58, 237, 0.12);
+      color: #ddd6fe;
+      border: 1px solid rgba(192, 132, 252, 0.18);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .hero-copy h1 {
+      font-size: 52px;
+      line-height: 1.02;
+      margin: 18px 0 14px;
+      letter-spacing: -1.4px;
+      max-width: 620px;
+    }
+
+    .hero-copy p {
+      color: #d4d4d8;
+      font-size: 16px;
+      line-height: 1.7;
+      max-width: 560px;
+      margin: 0;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 26px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .feature-item {
+      border-radius: 18px;
+      padding: 16px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .feature-item strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    .feature-item span {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .form-panel {
+      border-radius: 28px;
+      padding: 28px;
+      background: var(--panel);
+      min-height: 720px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .tabs {
+      display: inline-flex;
+      width: fit-content;
+      background: #0f0f12;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px;
+      gap: 6px;
+      margin-bottom: 22px;
+    }
+
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--purple), var(--purple-2));
       color: white;
+    }
+
+    .panel-title {
+      font-size: 32px;
+      margin: 0 0 8px;
+    }
+
+    .panel-subtitle {
+      color: var(--muted);
+      margin: 0 0 24px;
+      line-height: 1.6;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .field label {
+      font-size: 13px;
+      color: #e4e4e7;
+      font-weight: 600;
+    }
+
+    .field input {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: #0f0f12;
+      color: white;
+      border-radius: 14px;
+      padding: 14px;
+      outline: none;
+      font-size: 14px;
+    }
+
+    .field input:focus {
+      border-color: var(--purple-3);
+      box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.14);
+    }
+
+    .btn-primary,
+    .btn-secondary,
+    .btn-danger {
+      border: 0;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      color: white;
+      background: linear-gradient(135deg, var(--purple), var(--purple-2));
+    }
+
+    .btn-secondary {
+      background: #17171a;
+      color: #f4f4f5;
       border: 1px solid var(--border);
     }
-    .auth-feedback{
-      min-height:24px;
-      margin-top:16px;
-      font-size:13px;
-      color:var(--muted);
-      white-space:pre-wrap;
+
+    .btn-danger {
+      background: #2a1114;
+      color: #fecaca;
+      border: 1px solid #5f1b24;
     }
 
-    /* DASHBOARD */
-    .app-shell{
-      min-height:100vh;
-      display:grid;
-      grid-template-columns: 290px 1fr;
-    }
-    .sidebar{
-      border-right:1px solid var(--border);
-      background:rgba(12,12,18,.82);
-      backdrop-filter:blur(16px);
-      padding:24px 18px;
-    }
-    .sidebar-top{ margin-bottom:28px; }
-    .user-box{
-      margin-top:18px;
-      background:rgba(255,255,255,.03);
-      border:1px solid var(--border);
-      border-radius:18px;
-      padding:14px;
-    }
-    .user-role{
-      display:inline-flex;
-      font-size:11px;
-      font-weight:800;
-      color:white;
-      padding:6px 10px;
-      border-radius:999px;
-      background:linear-gradient(135deg, var(--purple), var(--purple-2));
-      margin-top:8px;
-    }
-    .nav{
-      display:grid;
-      gap:8px;
-    }
-    .nav-btn{
-      width:100%;
-      text-align:left;
-      border:1px solid transparent;
-      background:transparent;
-      color:var(--muted);
-      padding:14px 16px;
-      border-radius:16px;
-      cursor:pointer;
-      font-weight:700;
-    }
-    .nav-btn:hover{
-      background:rgba(255,255,255,.04);
-      color:var(--text);
-    }
-    .nav-btn.active{
-      background:linear-gradient(135deg, rgba(139,92,246,.18), rgba(109,40,217,.18));
-      color:white;
-      border-color:rgba(139,92,246,.28);
-    }
-    .nav-section-title{
-      margin:24px 10px 8px;
-      color:var(--muted);
-      font-size:12px;
-      text-transform:uppercase;
-      letter-spacing:.12em;
+    .auth-message,
+    .status-box,
+    .result-box {
+      margin-top: 16px;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 14px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
     }
 
-    .main{
-      padding:28px;
-    }
-    .topbar{
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-      margin-bottom:24px;
-      gap:16px;
-    }
-    .topbar h1{
-      margin:0;
-      font-size:34px;
-    }
-    .topbar p{
-      margin:6px 0 0;
-      color:var(--muted);
+    .msg-error,
+    .status-error {
+      background: rgba(127, 29, 29, 0.18);
+      border: 1px solid rgba(185, 28, 28, 0.32);
+      color: var(--danger-text);
     }
 
-    .dashboard-grid{
-      display:grid;
-      grid-template-columns:repeat(12,1fr);
-      gap:18px;
-    }
-    .card{
-      background:rgba(23,23,34,.86);
-      border:1px solid var(--border);
-      border-radius:24px;
-      box-shadow:var(--shadow);
-      padding:20px;
-    }
-    .card h3{
-      margin:0 0 10px;
-      font-size:18px;
-    }
-    .card-sub{
-      color:var(--muted);
-      font-size:13px;
-      margin-bottom:18px;
+    .msg-success,
+    .status-success {
+      background: rgba(20, 83, 45, 0.18);
+      border: 1px solid rgba(34, 197, 94, 0.28);
+      color: var(--ok-text);
     }
 
-    .span-12{ grid-column:span 12; }
-    .span-8{ grid-column:span 8; }
-    .span-6{ grid-column:span 6; }
-    .span-4{ grid-column:span 4; }
-    .span-3{ grid-column:span 3; }
-
-    .kpi{
-      display:flex;
-      justify-content:space-between;
-      align-items:flex-start;
-    }
-    .kpi-value{
-      font-size:34px;
-      font-weight:900;
-    }
-    .kpi-label{
-      color:var(--muted);
-      font-size:13px;
-    }
-    .kpi-chip{
-      background:rgba(34,197,94,.16);
-      color:#98f5b6;
-      border:1px solid rgba(34,197,94,.2);
-      padding:8px 10px;
-      border-radius:999px;
-      font-size:12px;
-      font-weight:800;
+    .dashboard-shell {
+      width: 100%;
+      max-width: 1360px;
+      min-height: calc(100vh - 48px);
+      border-radius: 28px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      background: var(--panel);
     }
 
-    .chart-placeholder{
-      height:240px;
-      border-radius:18px;
-      background:
-        linear-gradient(180deg, rgba(139,92,246,.08), rgba(255,255,255,.02)),
-        #10101a;
-      border:1px dashed rgba(139,92,246,.32);
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      color:var(--muted);
-      text-align:center;
-      padding:20px;
+    .sidebar {
+      border-right: 1px solid rgba(255,255,255,0.06);
+      background: linear-gradient(180deg, rgba(124,58,237,0.10), rgba(0,0,0,0.12));
+      padding: 26px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
     }
 
-    .simple-bars{
-      display:flex;
-      align-items:end;
-      gap:10px;
-      height:180px;
-      margin-top:8px;
-    }
-    .simple-bars span{
-      flex:1;
-      border-radius:10px 10px 4px 4px;
-      background:linear-gradient(180deg, var(--purple-3), var(--purple-2));
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
 
-    .output{
-      margin-top:16px;
-      background:#10101a;
-      border:1px solid var(--border);
-      border-radius:18px;
-      padding:16px;
-      color:#d8dcf0;
-      overflow:auto;
-      white-space:pre-wrap;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size:12px;
+    .sidebar-title {
+      font-size: 18px;
+      font-weight: 800;
     }
 
-    .table-wrap{
-      overflow:auto;
-      border:1px solid var(--border);
-      border-radius:18px;
+    .sidebar-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
     }
-    .table{
-      width:100%;
-      border-collapse:collapse;
-    }
-    .table th,
-    .table td{
-      padding:14px 16px;
-      border-bottom:1px solid var(--border);
-      text-align:left;
-      font-size:14px;
-    }
-    .table th{
-      color:var(--muted);
-      font-weight:700;
-      background:rgba(255,255,255,.02);
-    }
-    .badge{
-      display:inline-flex;
-      align-items:center;
-      gap:8px;
-      border-radius:999px;
-      padding:6px 10px;
-      font-size:12px;
-      font-weight:800;
-    }
-    .badge-ok{ background:rgba(34,197,94,.14); color:#9ee7b0; }
-    .badge-warn{ background:rgba(245,158,11,.14); color:#ffd08a; }
-    .badge-err{ background:rgba(239,68,68,.14); color:#f4a2a2; }
 
-    @media (max-width:1100px){
-      .auth-shell{ grid-template-columns:1fr; }
-      .auth-left{ display:none; }
-      .auth-right{ padding:22px; }
+    .nav {
+      display: grid;
+      gap: 10px;
+    }
 
-      .app-shell{ grid-template-columns:1fr; }
-      .sidebar{ display:none; }
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #e4e4e7;
+      border-radius: 16px;
+      padding: 14px 16px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+    }
 
-      .span-8,.span-6,.span-4,.span-3{ grid-column:span 12; }
+    .nav-btn.active {
+      background: linear-gradient(135deg, rgba(124,58,237,0.28), rgba(147,51,234,0.20));
+      border-color: rgba(192,132,252,0.22);
+      color: white;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      display: grid;
+      gap: 14px;
+    }
+
+    .user-chip {
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .user-chip strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 14px;
+    }
+
+    .user-chip span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .content {
+      padding: 28px;
+      display: grid;
+      gap: 20px;
+      align-content: start;
+      background: radial-gradient(circle at top right, rgba(124, 58, 237, 0.08), transparent 24%);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .topbar h2 {
+      margin: 0;
+      font-size: 28px;
+    }
+
+    .topbar p {
+      margin: 6px 0 0;
+      color: var(--muted);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      border-radius: 22px;
+      padding: 20px;
+      background: var(--panel-2);
+    }
+
+    .metric-label {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .metric-value {
+      font-size: 32px;
+      font-weight: 900;
+    }
+
+    .metric-note {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #c4b5fd;
+    }
+
+    .section-title {
+      margin: 0 0 8px;
+      font-size: 20px;
+    }
+
+    .section-subtitle {
+      margin: 0 0 16px;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .upload-card {
+      display: grid;
+      gap: 16px;
+    }
+
+    .upload-help {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    .tipo-documento-grid {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .doc-option {
+      background: #151515;
+      color: #ffffff;
+      border: 1px solid #6d28d9;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .doc-option.active {
+      background: linear-gradient(135deg, #1f1f1f, #2b1243);
+      border-color: #9333ea;
+      box-shadow: 0 0 0 1px rgba(147, 51, 234, 0.35);
+    }
+
+    .doc-option.disabled {
+      border-color: #7f1d1d;
+      color: #fca5a5;
+      background: #1a0f12;
+      cursor: not-allowed;
+      opacity: 1;
+    }
+
+    .badge-proximamente {
+      display: inline-block;
+      margin-left: 10px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #7f1d1d;
+      color: #fecaca;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .upload-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .upload-row input[type="file"] {
+      background: #0f0f12;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      color: white;
+      min-width: 320px;
+    }
+
+    .history-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .history-item {
+      border-radius: 18px;
+      padding: 16px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      display: grid;
+      gap: 8px;
+    }
+
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .history-title {
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .history-meta {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .history-detail {
+      font-size: 13px;
+      color: #e4e4e7;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .history-badge {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      width: fit-content;
+    }
+
+    .badge-loaded {
+      background: rgba(20, 83, 45, 0.20);
+      color: #bbf7d0;
+      border: 1px solid rgba(34, 197, 94, 0.20);
+    }
+
+    .badge-error {
+      background: rgba(127, 29, 29, 0.18);
+      color: #fecaca;
+      border: 1px solid rgba(239, 68, 68, 0.20);
+    }
+
+    .badge-other {
+      background: rgba(63, 63, 70, 0.25);
+      color: #e4e4e7;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 740px;
+      background: rgba(255,255,255,0.02);
+    }
+
+    th, td {
+      text-align: left;
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      font-size: 14px;
+    }
+
+    th {
+      color: #d4d4d8;
+      font-size: 12px;
+      text-transform: uppercase;
+      background: rgba(255,255,255,0.03);
+    }
+
+    @media (max-width: 1080px) {
+      .auth-wrap {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-panel,
+      .form-panel {
+        min-height: auto;
+      }
+
+      .dashboard-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        border-right: 0;
+        border-bottom: 1px solid rgba(255,255,255,0.06);
+      }
+
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
 <body>
-  <div id="root"></div>
+  <div id="app"></div>
 
   <script>
+    const API_BASE = "http://localhost:8088";
+
     const state = {
-      token: localStorage.getItem("token") || null,
-      user: null,
-      activeSection: "stats",
-      uploads: JSON.parse(localStorage.getItem("uploads_mock") || "[]")
+      authMode: "login",
+      section: "upload",
+      uploadResult: "",
+      uploadStatusType: "",
+      authMessage: "",
+      authMessageType: "",
+      historyItems: []
     };
 
-    function byId(id){ return document.getElementById(id); }
-
-    function safeJson(text){
-      try { return JSON.parse(text); }
-      catch { return { raw: text }; }
+    function getToken() {
+      return localStorage.getItem("token");
     }
 
-    async function api(path, options = {}){
-      const headers = options.headers || {};
-      if (state.token) headers["Authorization"] = "Bearer " + state.token;
-      options.headers = headers;
+    function getUser() {
+      try {
+        return JSON.parse(localStorage.getItem("user") || "null");
+      } catch {
+        return null;
+      }
+    }
 
-      const res = await fetch(path, options);
-      const text = await res.text();
-      const data = safeJson(text);
+    function saveSession(token, user) {
+      localStorage.setItem("token", token);
+      localStorage.setItem("user", JSON.stringify(user));
+    }
 
-      if (!res.ok) throw { status: res.status, ...data };
+    function clearSession() {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+    }
+
+    function activarBackAlLogin() {
+      const token = getToken();
+      if (!token) return;
+
+      history.pushState({ app: "dashboard" }, "", location.href);
+
+      window.onpopstate = function () {
+        clearSession();
+        window.location.href = "/";
+      };
+    }
+
+    function logout() {
+      clearSession();
+      window.location.href = "/";
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;");
+    }
+
+    async function apiFetch(path, options = {}) {
+      const token = getToken();
+      const headers = options.headers ? { ...options.headers } : {};
+
+      if (token) headers.Authorization = `Bearer ${token}`;
+
+      const res = await fetch(`${API_BASE}${path}`, {
+        ...options,
+        headers
+      });
+
+      const contentType = res.headers.get("content-type") || "";
+      let data;
+
+      if (contentType.includes("application/json")) {
+        data = await res.json();
+      } else {
+        data = await res.text();
+      }
+
+      if (!res.ok) {
+        const detail = typeof data === "string"
+          ? data
+          : data?.detail
+            ? (typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail, null, 2))
+            : JSON.stringify(data, null, 2);
+
+        throw new Error(detail || "Error en la solicitud");
+      }
+
       return data;
     }
 
-    function getRole(user){
-      if (!user) return "user";
-      if (user.role) return user.role;
-      if ((user.email || "").toLowerCase() === "admin@admin.com") return "admin";
-      return "user";
+    function nowFormatted() {
+      return new Date().toLocaleString("es-AR");
     }
 
-    function roleLabel(role){
-      return role === "admin" ? "Administrador" : "Usuario";
+    async function handleRegister(ev) {
+      ev.preventDefault();
+
+      const full_name = document.getElementById("register-name").value.trim();
+      const email = document.getElementById("register-email").value.trim();
+      const password = document.getElementById("register-password").value.trim();
+
+      try {
+        state.authMessage = "";
+        render();
+
+        await apiFetch("/api/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ full_name, email, password })
+        });
+
+        state.authMessageType = "success";
+        state.authMessage = "Registro exitoso. Ahora podés iniciar sesión.";
+        state.authMode = "login";
+        render();
+      } catch (err) {
+        state.authMessageType = "error";
+        state.authMessage = err.message || "No se pudo registrar el usuario.";
+        render();
+      }
     }
 
-    function setFeedback(message, color = "#b0b6ca"){
-      const feedback = byId("auth_feedback");
-      if (!feedback) return;
-      feedback.textContent = message;
-      feedback.style.color = color;
+    async function handleLogin(ev) {
+      ev.preventDefault();
+
+      const email = document.getElementById("login-email").value.trim();
+      const password = document.getElementById("login-password").value.trim();
+
+      try {
+        state.authMessage = "";
+        render();
+
+        const loginData = await apiFetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password })
+        });
+
+        const token = loginData.access_token;
+
+        const me = await fetch(`${API_BASE}/api/me`, {
+          headers: { Authorization: `Bearer ${token}` }
+        }).then(r => r.json());
+
+        saveSession(token, me);
+        activarBackAlLogin();
+        renderApp();
+        loadHistory();
+      } catch (err) {
+        state.authMessageType = "error";
+        state.authMessage = err.message || "No se pudo iniciar sesión.";
+        render();
+      }
     }
 
-    function authTemplate(){
-      return `
-        <div class="auth-shell">
-          <div class="auth-left">
-            <div class="brand">
-              <div class="brand-badge">
-                <svg viewBox="0 0 64 64" aria-hidden="true">
-                  <path d="M18 8h20l10 10v34a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4z" fill="url(#g1)"/>
-                  <path d="M38 8v10h10" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="3" stroke-linejoin="round"/>
-                  <path d="M23 28h18M23 36h18M23 44h12" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="3" stroke-linecap="round"/>
-                  <defs>
-                    <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stop-color="#c4b5fd"/>
-                      <stop offset="100%" stop-color="#6d28d9"/>
-                    </linearGradient>
-                  </defs>
-                </svg>
-              </div>
-              <div>
-                <div class="brand-title">Facturial!</div>
-                <div class="brand-sub">Ingesta documental • Airflow • DW</div>
-              </div>
-            </div>
+    async function loadHistory() {
+      try {
+        const rows = await apiFetch("/api/history");
 
-            <div class="auth-hero">
-              <div class="auth-kicker">Panel inteligente</div>
-              <h1 class="auth-title">Gestioná facturas, cargas y métricas en un solo lugar.</h1>
-              <p class="auth-desc">
-                Plataforma moderna para subir comprobantes, procesarlos con Airflow,
-                centralizar históricos y visualizar indicadores con una estética profesional.
-              </p>
+        state.historyItems = (rows || []).map(row => ({
+          title: row.original_filename || row.document_number || "Documento",
+          meta: `${row.created_at || "-"} · Estado: ${row.status || "-"}`,
+          status: row.status || "OTRO",
+          detail: row.error_message || row.supplier_name || row.created_by_email || ""
+        }));
 
-              <div class="auth-features">
-                <div class="feature-card">
-                  <h4>Subida controlada</h4>
-                  <p>Ingreso de PDFs y documentos con trazabilidad completa.</p>
-                </div>
-                <div class="feature-card">
-                  <h4>Orquestación</h4>
-                  <p>Procesamiento y validaciones automáticas mediante DAGs.</p>
-                </div>
-                <div class="feature-card">
-                  <h4>Analítica</h4>
-                  <p>Preparado para integrar Power BI y explotar métricas del DW.</p>
-                </div>
-              </div>
-            </div>
-
-            <div class="auth-footer">Proyecto de tesis • Santiago Leveque</div>
-          </div>
-
-          <div class="auth-right">
-            <div class="auth-card">
-              <div class="tabs">
-                <button id="tab_login" class="tab-btn active" type="button">Iniciar sesión</button>
-                <button id="tab_register" class="tab-btn" type="button">Registrarse</button>
-              </div>
-
-              <div id="login_panel">
-                <h2 class="panel-title">Bienvenido</h2>
-                <p class="panel-sub">Ingresá con tu cuenta para acceder al dashboard.</p>
-                <div class="form-grid">
-                  <input id="login_email" class="input" type="email" placeholder="Email" />
-                  <input id="login_pass" class="input" type="password" placeholder="Contraseña" />
-                  <button id="btn_login" class="btn btn-primary" type="button">Entrar</button>
-                </div>
-              </div>
-
-              <div id="register_panel" class="hidden">
-                <h2 class="panel-title">Crear cuenta</h2>
-                <p class="panel-sub">Registrá un usuario para comenzar a utilizar la plataforma.</p>
-                <div class="form-grid">
-                  <input id="reg_email" class="input" type="email" placeholder="Email" />
-                  <input id="reg_name" class="input" type="text" placeholder="Nombre completo" />
-                  <input id="reg_pass" class="input" type="password" placeholder="Contraseña" />
-                  <button id="btn_register" class="btn btn-primary" type="button">Crear cuenta</button>
-                </div>
-              </div>
-
-              <div id="auth_feedback" class="auth-feedback"></div>
-            </div>
-          </div>
-        </div>
-      `;
+        renderApp();
+      } catch (err) {
+        console.error("No se pudo cargar el historial:", err);
+      }
     }
 
-    function dashboardTemplate(){
-      const role = getRole(state.user);
-      const isAdmin = role === "admin";
+    async function handleUpload() {
+      const fileInput = document.getElementById("fileInput");
+      const files = Array.from(fileInput.files || []);
 
-      return `
-        <div class="app-shell">
-          <aside class="sidebar">
-            <div class="sidebar-top">
-              <div class="brand">
-                <div class="brand-badge">
-                  <svg viewBox="0 0 64 64" aria-hidden="true">
-                    <path d="M18 8h20l10 10v34a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4z" fill="url(#g2)"/>
-                    <path d="M38 8v10h10" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="3" stroke-linejoin="round"/>
-                    <path d="M23 28h18M23 36h18M23 44h12" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="3" stroke-linecap="round"/>
-                    <defs>
-                      <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stop-color="#c4b5fd"/>
-                        <stop offset="100%" stop-color="#6d28d9"/>
-                      </linearGradient>
-                    </defs>
-                  </svg>
-                </div>
-                <div>
-                  <div class="brand-title">Facturial!</div>
-                  <div class="brand-sub">Dashboard documental</div>
-                </div>
-              </div>
-
-              <div class="user-box">
-                <div style="font-weight:800;">${state.user?.full_name || state.user?.email || "Usuario"}</div>
-                <div class="brand-sub" style="margin-top:4px;">${state.user?.email || ""}</div>
-                <div class="user-role">${roleLabel(role)}</div>
-              </div>
-            </div>
-
-            <div class="nav-section-title">Principal</div>
-            <div class="nav">
-              <button class="nav-btn ${state.activeSection==="stats"?"active":""}" data-section="stats" type="button">Estadísticas</button>
-              <button class="nav-btn ${state.activeSection==="upload"?"active":""}" data-section="upload" type="button">Subir archivo</button>
-              <button class="nav-btn ${state.activeSection==="history"?"active":""}" data-section="history" type="button">Historial</button>
-            </div>
-
-            ${isAdmin ? `
-              <div class="nav-section-title">Administración</div>
-              <div class="nav">
-                <button class="nav-btn ${state.activeSection==="users"?"active":""}" data-section="users" type="button">Usuarios</button>
-              </div>
-            ` : ""}
-
-            <div class="nav-section-title">Sesión</div>
-            <div class="nav">
-              <button class="nav-btn" id="btn_logout" type="button">Cerrar sesión</button>
-            </div>
-          </aside>
-
-          <main class="main">
-            <div class="topbar">
-              <div>
-                <h1 id="section_title"></h1>
-                <p id="section_subtitle"></p>
-              </div>
-            </div>
-            <div id="section_content"></div>
-          </main>
-        </div>
-      `;
-    }
-
-    function statsSection(role){
-      return `
-        <div class="dashboard-grid">
-          <div class="card span-3">
-            <div class="kpi">
-              <div>
-                <div class="kpi-label">Documentos procesados</div>
-                <div class="kpi-value">${state.uploads.length}</div>
-              </div>
-              <div class="kpi-chip">Activo</div>
-            </div>
-          </div>
-
-          <div class="card span-3">
-            <div class="kpi">
-              <div>
-                <div class="kpi-label">Pendientes</div>
-                <div class="kpi-value">${state.uploads.filter(x => (x.status || "").includes("review")).length}</div>
-              </div>
-              <div class="kpi-chip">Pipeline</div>
-            </div>
-          </div>
-
-          <div class="card span-3">
-            <div class="kpi">
-              <div>
-                <div class="kpi-label">Errores</div>
-                <div class="kpi-value">${state.uploads.filter(x => x.error).length}</div>
-              </div>
-              <div class="kpi-chip">Control</div>
-            </div>
-          </div>
-
-          <div class="card span-3">
-            <div class="kpi">
-              <div>
-                <div class="kpi-label">Usuarios</div>
-                <div class="kpi-value">${role === "admin" ? "Admin" : "User"}</div>
-              </div>
-              <div class="kpi-chip">RBAC</div>
-            </div>
-          </div>
-
-          <div class="card span-8">
-            <h3>Estadísticas principales</h3>
-            <div class="card-sub">Acá vamos a embeber Power BI después.</div>
-            <div class="chart-placeholder">
-              <div>
-                <strong>Bloque Power BI / métricas reales</strong><br>
-                Reporte embebido, KPIs, evolución de cargas, estados del proceso y tiempos.
-              </div>
-            </div>
-          </div>
-
-          <div class="card span-4">
-            <h3>Resumen mensual</h3>
-            <div class="card-sub">Placeholder visual moderno.</div>
-            <div class="simple-bars">
-              <span style="height:42%"></span>
-              <span style="height:64%"></span>
-              <span style="height:58%"></span>
-              <span style="height:74%"></span>
-              <span style="height:61%"></span>
-              <span style="height:87%"></span>
-              <span style="height:70%"></span>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function uploadSection(){
-      return `
-        <div class="card span-12">
-          <h3>Cargar documento</h3>
-          <div class="card-sub">Subí el archivo y procesalo con el pipeline actual.</div>
-
-          <div class="form-grid">
-            <select class="select" id="doc_hint">
-              <option value="">(sin hint)</option>
-              <option value="FACTURA">FACTURA</option>
-              <option value="ORDEN_PAGO">ORDEN_PAGO</option>
-              <option value="OTRO">OTRO</option>
-            </select>
-
-            <label style="display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px;">
-              <input id="force_ocr" type="checkbox" />
-              Forzar OCR
-            </label>
-
-            <input class="file" id="invoice_file" type="file" />
-            <button class="btn btn-primary" id="btn_upload" type="button">Subir y procesar</button>
-          </div>
-
-          <div class="output" id="upload_output">Todavía no se subió ningún archivo.</div>
-        </div>
-      `;
-    }
-
-    function historySection(role){
-      const rows = state.uploads.length
-        ? state.uploads.map(item => `
-          <tr>
-            <td>${item.date}</td>
-            <td>${item.filename}</td>
-            <td>${item.user}</td>
-            <td>${item.error
-              ? '<span class="badge badge-err">Error</span>'
-              : (item.airflowOk ? '<span class="badge badge-ok">Enviado</span>' : '<span class="badge badge-warn">Pendiente</span>')
-            }</td>
-            <td>${item.invoice_uid || '-'}</td>
-          </tr>
-        `).join("")
-        : `<tr><td colspan="5">Todavía no hay registros cargados.</td></tr>`;
-
-      return `
-        <div class="card span-12">
-          <h3>Historial</h3>
-          <div class="card-sub">
-            ${role === "admin"
-              ? "Vista general de documentos cargados."
-              : "Vista de archivos cargados por el usuario actual."}
-          </div>
-
-          <div class="table-wrap">
-            <table class="table">
-              <thead>
-                <tr>
-                  <th>Fecha</th>
-                  <th>Archivo</th>
-                  <th>Usuario</th>
-                  <th>Estado</th>
-                  <th>Invoice UID</th>
-                </tr>
-              </thead>
-              <tbody>${rows}</tbody>
-            </table>
-          </div>
-        </div>
-      `;
-    }
-
-    function usersSection(role){
-      if (role !== "admin") {
-        return `
-          <div class="card span-12">
-            <h3>Acceso restringido</h3>
-            <div class="card-sub">Esta sección está disponible solo para administradores.</div>
-          </div>
-        `;
+      if (!files.length) {
+        state.uploadStatusType = "error";
+        state.uploadResult = "Seleccioná al menos un archivo PDF antes de continuar.";
+        renderApp();
+        return;
       }
 
+      if (files.length > 10) {
+        state.uploadStatusType = "error";
+        state.uploadResult = "Solo podés subir hasta 10 archivos por vez.";
+        renderApp();
+        return;
+      }
+
+      const invalidFiles = files.filter(f => !f.name.toLowerCase().endsWith(".pdf"));
+      if (invalidFiles.length) {
+        state.uploadStatusType = "error";
+        state.uploadResult = "Todos los archivos deben ser PDF.";
+        renderApp();
+        return;
+      }
+
+      state.uploadStatusType = "success";
+      state.uploadResult = `Enviando ${files.length} archivo(s) para procesamiento...`;
+      renderApp();
+
+      try {
+        const token = getToken();
+        const fd = new FormData();
+
+        for (const file of files) {
+          fd.append("files", file);
+        }
+
+        const res = await fetch(
+          `${API_BASE}/api/invoices/bulk?document_type_hint=ORDEN_PAGO&force_ocr=false`,
+          {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${token}`
+            },
+            body: fd
+          }
+        );
+
+        const contentType = res.headers.get("content-type") || "";
+        let data;
+
+        if (contentType.includes("application/json")) {
+          data = await res.json();
+        } else {
+          data = await res.text();
+        }
+
+        if (!res.ok) {
+          const detail = typeof data === "string"
+            ? data
+            : data?.detail
+              ? (typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail, null, 2))
+              : JSON.stringify(data, null, 2);
+
+          throw new Error(detail || "No se pudo procesar la carga masiva.");
+        }
+
+        const items = Array.isArray(data?.items) ? data.items : [];
+
+        state.historyItems = [
+          ...items.map(item => ({
+            title: item.filename || "Archivo",
+            meta: `${nowFormatted()} · Estado: ${item.ok ? "RECEIVED" : "ERROR"}`,
+            status: item.ok ? "RECEIVED" : "ERROR",
+            detail: item.ok
+              ? `ID: ${item.invoice_uid || "-"}`
+              : (item.error || JSON.stringify(item.airflow || {}, null, 2))
+          })),
+          ...state.historyItems
+        ].slice(0, 50);
+
+        state.uploadStatusType = data.error_count > 0 ? "error" : "success";
+        state.uploadResult =
+          data.error_count > 0
+            ? `Se enviaron ${data.ok_count} archivo(s) correctamente y ${data.error_count} fallaron.`
+            : `Se enviaron correctamente ${data.ok_count} archivo(s).`;
+
+        renderApp();
+
+        fileInput.value = "";
+
+        await loadHistory();
+
+        if (state.section === "stats") {
+          refreshPowerBI();
+        }
+      } catch (err) {
+        state.uploadStatusType = "error";
+        state.uploadResult = err.message || "No se pudo realizar la carga masiva.";
+        renderApp();
+      }
+    }
+
+    function setSection(section) {
+      state.section = section;
+      if (section === "history") {
+        loadHistory();
+      }
+      renderApp();
+    }
+
+    function renderAuth() {
+      const app = document.getElementById("app");
+
+      app.innerHTML = `
+        <div class="app-shell">
+          <div class="auth-wrap">
+            <section class="hero-panel">
+              <div>
+                <div class="brand">
+                  <div class="brand-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#d8b4fe" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M14 3H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V9z"></path>
+                      <path d="M14 3v6h6"></path>
+                      <path d="M9.5 13.5h5"></path>
+                      <path d="M9.5 16.5h5"></path>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="brand-title">DW Órdenes de Pago</div>
+                    <div class="brand-sub">Plataforma de carga, trazabilidad y análisis</div>
+                  </div>
+                </div>
+
+                <div class="hero-copy">
+                  <div class="eyebrow">Data Warehouse · Airflow · SQL Server</div>
+                  <h1>Procesá órdenes de pago con un flujo claro y controlado.</h1>
+                  <p>
+                    Ingresá al sistema para subir documentos, ver historial de cargas
+                    y preparar la integración con Power BI.
+                  </p>
+
+                  <div class="feature-grid">
+                    <div class="feature-item">
+                      <strong>Subida controlada</strong>
+                      <span>Archivo PDF, trazabilidad del proceso y persistencia en el DW.</span>
+                    </div>
+                    <div class="feature-item">
+                      <strong>Historial útil</strong>
+                      <span>Estado de cada carga con información relevante o error.</span>
+                    </div>
+                    <div class="feature-item">
+                      <strong>Preparado para BI</strong>
+                      <span>Panel listo para integrar Power BI cuando lo actives.</span>
+                    </div>
+                    <div class="feature-item">
+                      <strong>Acceso seguro</strong>
+                      <span>Login, sesión y retorno al inicio al volver atrás.</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="form-panel">
+              <div class="tabs">
+                <button class="tab-btn ${state.authMode === "login" ? "active" : ""}" id="tab-login">Iniciar sesión</button>
+                <button class="tab-btn ${state.authMode === "register" ? "active" : ""}" id="tab-register">Registrarse</button>
+              </div>
+
+              ${
+                state.authMode === "login"
+                  ? `
+                    <div>
+                      <h2 class="panel-title">Bienvenido de nuevo</h2>
+                      <p class="panel-subtitle">Ingresá con tu cuenta para acceder al panel principal.</p>
+
+                      <form id="login-form" class="form-grid">
+                        <div class="field">
+                          <label>Email</label>
+                          <input id="login-email" type="email" placeholder="tu@email.com" required />
+                        </div>
+
+                        <div class="field">
+                          <label>Contraseña</label>
+                          <input id="login-password" type="password" placeholder="••••••••" required />
+                        </div>
+
+                        <button class="btn-primary" type="submit">Ingresar</button>
+                      </form>
+                    </div>
+                  `
+                  : `
+                    <div>
+                      <h2 class="panel-title">Crear cuenta</h2>
+                      <p class="panel-subtitle">Registrá un usuario para ingresar a la plataforma.</p>
+
+                      <form id="register-form" class="form-grid">
+                        <div class="field">
+                          <label>Nombre completo</label>
+                          <input id="register-name" type="text" placeholder="Nombre y apellido" required />
+                        </div>
+
+                        <div class="field">
+                          <label>Email</label>
+                          <input id="register-email" type="email" placeholder="tu@email.com" required />
+                        </div>
+
+                        <div class="field">
+                          <label>Contraseña</label>
+                          <input id="register-password" type="password" placeholder="••••••••" required />
+                        </div>
+
+                        <button class="btn-primary" type="submit">Crear cuenta</button>
+                      </form>
+                    </div>
+                  `
+              }
+
+              ${
+                state.authMessage
+                  ? `<div class="auth-message ${state.authMessageType === "error" ? "msg-error" : "msg-success"}">${escapeHtml(state.authMessage)}</div>`
+                  : ""
+              }
+            </section>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("tab-login").onclick = () => {
+        state.authMode = "login";
+        state.authMessage = "";
+        renderAuth();
+      };
+
+      document.getElementById("tab-register").onclick = () => {
+        state.authMode = "register";
+        state.authMessage = "";
+        renderAuth();
+      };
+
+      const loginForm = document.getElementById("login-form");
+      const registerForm = document.getElementById("register-form");
+
+      if (loginForm) loginForm.addEventListener("submit", handleLogin);
+      if (registerForm) registerForm.addEventListener("submit", handleRegister);
+    }
+
+    function renderUploadSection() {
       return `
-        <div class="card span-12">
-          <h3>Usuarios y permisos</h3>
-          <div class="card-sub">Pantalla visual lista para conectar después con roles reales.</div>
+        <div class="card upload-card">
+          <div>
+            <h3 class="section-title">Subir documento</h3>
+            <p class="section-subtitle">
+              Actualmente el sistema procesa únicamente <strong>órdenes de pago</strong>.
+              Las opciones <strong>Factura</strong> y <strong>Otro</strong> estarán disponibles próximamente.
+            </p>
+          </div>
+
+          <div class="tipo-documento-grid">
+            <button class="doc-option active" data-type="ORDEN_PAGO">
+              Orden de pago
+            </button>
+
+            <button class="doc-option disabled" type="button" disabled>
+              Factura
+              <span class="badge-proximamente">Próximamente</span>
+            </button>
+
+            <button class="doc-option disabled" type="button" disabled>
+              Otro
+              <span class="badge-proximamente">Próximamente</span>
+            </button>
+          </div>
+
+          <p class="upload-help">
+            Podés seleccionar hasta 10 PDFs por envío. El backend los registra juntos y Airflow los procesa en cola.
+          </p>
+
+          <div class="upload-row">
+            <input id="fileInput" type="file" accept=".pdf" multiple />
+            <button id="btnSubir" class="btn-primary" type="button">Subir y procesar</button>
+          </div>
+
+          ${
+            state.uploadResult
+              ? `<div class="result-box ${state.uploadStatusType === "error" ? "status-error" : "status-success"}">${escapeHtml(state.uploadResult)}</div>`
+              : ""
+          }
+        </div>
+      `;
+    }
+
+    function renderStatsSection() {
+      const loaded = state.historyItems.filter(x => x.status === "LOADED").length;
+      const errors = state.historyItems.filter(x => x.status === "ERROR").length;
+      const lastUpdate = new Date().toLocaleTimeString();
+
+      const baseEmbedUrl = "https://app.powerbi.com/reportEmbed?reportId=09e1c3e8-2ee3-42fe-9881-3ca1f291fe77&autoAuth=true&ctid=eb69a1f7-a52b-4c48-bc08-35fa229778dd";
+      const cleanEmbedUrl = `${baseEmbedUrl}&navContentPaneEnabled=false&filterPaneEnabled=false`;
+
+      return `
+      <div class="stats-container">
+          <div class="stats-top-bar" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+              <div>
+                  <h2 class="main-title">Estadísticas de Operación</h2>
+                  <p class="section-subtitle">Datos sincronizados con Airflow DW</p>
+              </div>
+              <div class="sync-badge" style="background: #2d2d2d; padding: 8px 15px; border-radius: 20px; font-size: 0.8rem;">
+                  <span style="color: #10b981;">●</span> Última sincronización: ${lastUpdate}
+              </div>
+          </div>
+
+          <div class="grid-3">
+              <div class="card stat-card">
+                  <div class="metric-label">Órdenes procesadas</div>
+                  <div class="metric-value" style="color: #a855f7;">${loaded}</div>
+                  <div class="metric-note">Documentos cargados correctamente</div>
+              </div>
+
+              <div class="card stat-card">
+                  <div class="metric-label">Errores detectados</div>
+                  <div class="metric-value" style="color: ${errors > 0 ? '#ef4444' : '#10b981'};">
+                      ${errors}
+                  </div>
+                  <div class="metric-note">${errors > 0 ? 'Revisar logs en Airflow' : 'Sin incidencias en el proceso'}</div>
+              </div>
+
+              <div class="card stat-card">
+                  <div class="metric-label">Estado Power BI</div>
+                  <div class="metric-value" style="color: #3b82f6; font-size: 1.8rem;">Activo</div>
+                  <div class="metric-note">Conexión directa establecida</div>
+              </div>
+          </div>
+
+          <div class="card powerbi-card" style="margin-top: 25px; padding: 20px; background: #1e1e1e; border: 1px solid #333;">
+              <div class="powerbi-card-header" style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+                  <div>
+                      <h3 class="section-title" style="margin: 0;">Panel Analítico Consolidado</h3>
+                      <p class="section-subtitle" style="margin: 5px 0 0 0;">Análisis de importes, proveedores y distribución bancaria.</p>
+                  </div>
+                  <button onclick="refreshPowerBI()" class="btn-actualizar" style="cursor: pointer; background: #a855f7; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 600;">
+                      Actualizar Vista
+                  </button>
+              </div>
+
+              <div class="powerbi-frame-wrap" style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 8px;">
+                  <iframe
+                      id="pbi-iframe"
+                      class="powerbi-frame"
+                      title="dashboard_tesis"
+                      src="${cleanEmbedUrl}"
+                      style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none;"
+                      allowFullScreen="true">
+                  </iframe>
+              </div>
+          </div>
+      </div>
+      `;
+    }
+
+    function refreshPowerBI() {
+      const iframe = document.getElementById("pbi-iframe");
+      if (!iframe) return;
+
+      const url = new URL(iframe.src);
+      url.searchParams.set("_ts", Date.now().toString());
+      iframe.src = url.toString();
+
+      console.log("Dashboard actualizado a las " + new Date().toLocaleTimeString());
+    }
+
+    function renderHistorySection() {
+      const items = state.historyItems.length
+        ? state.historyItems.map(item => `
+            <div class="history-item">
+              <div class="history-top">
+                <div>
+                  <div class="history-title">${escapeHtml(item.title)}</div>
+                  <div class="history-meta">${escapeHtml(item.meta)}</div>
+                </div>
+                <div class="history-badge ${
+                  item.status === "LOADED"
+                    ? "badge-loaded"
+                    : item.status === "ERROR"
+                      ? "badge-error"
+                      : "badge-other"
+                }">
+                  ${escapeHtml(item.status)}
+                </div>
+              </div>
+              <div class="history-detail">${escapeHtml(item.detail || "")}</div>
+            </div>
+          `).join("")
+        : `
+          <div class="history-item">
+            <div class="history-title">Todavía no hay historial visible</div>
+            <div class="history-meta">Cuando empieces a procesar documentos, aparecerán acá.</div>
+          </div>
+        `;
+
+      return `
+        <div class="card">
+          <h3 class="section-title">Historial</h3>
+          <p class="section-subtitle">
+            Registro de subidas con estado, información útil y motivo del error cuando corresponda.
+          </p>
+
+          <div class="history-list">
+            ${items}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderUsersSection() {
+      const user = getUser();
+
+      return `
+        <div class="card">
+          <h3 class="section-title">Usuarios y permisos</h3>
+          <p class="section-subtitle">
+            Sección preparada para roles, administración y permisos del sistema.
+          </p>
 
           <div class="table-wrap">
-            <table class="table">
+            <table>
               <thead>
                 <tr>
-                  <th>Nombre</th>
+                  <th>Usuario</th>
                   <th>Email</th>
                   <th>Rol</th>
                   <th>Estado</th>
@@ -805,16 +1285,10 @@
               </thead>
               <tbody>
                 <tr>
-                  <td>Administrador</td>
-                  <td>admin@admin.com</td>
-                  <td><span class="badge badge-ok">Admin</span></td>
-                  <td><span class="badge badge-ok">Activo</span></td>
-                </tr>
-                <tr>
-                  <td>Usuario</td>
-                  <td>${state.user?.email || "user@demo.com"}</td>
-                  <td><span class="badge badge-warn">User</span></td>
-                  <td><span class="badge badge-ok">Activo</span></td>
+                  <td>${escapeHtml(user?.name || user?.full_name || "Usuario actual")}</td>
+                  <td>${escapeHtml(user?.email || "-")}</td>
+                  <td>${escapeHtml(user?.role_name || "Sin definir")}</td>
+                  <td>Activo</td>
                 </tr>
               </tbody>
             </table>
@@ -823,238 +1297,113 @@
       `;
     }
 
-    function renderSection(section){
-      state.activeSection = section;
-
-      const title = byId("section_title");
-      const subtitle = byId("section_subtitle");
-      const content = byId("section_content");
-      const role = getRole(state.user);
-
-      if (!title || !subtitle || !content) return;
-
-      if (section === "stats") {
-        title.textContent = "Estadísticas";
-        subtitle.textContent = "Vista general del sistema y espacio reservado para Power BI.";
-        content.innerHTML = statsSection(role);
+    function renderDashboardContent() {
+      switch (state.section) {
+        case "stats":
+          return renderStatsSection();
+        case "history":
+          return renderHistorySection();
+        case "users":
+          return renderUsersSection();
+        case "upload":
+        default:
+          return renderUploadSection();
       }
+    }
 
-      if (section === "upload") {
-        title.textContent = "Subir archivo";
-        subtitle.textContent = "Carga manual de facturas y documentos para procesamiento.";
-        content.innerHTML = uploadSection();
-        byId("btn_upload")?.addEventListener("click", uploadInvoice);
-      }
+    function renderApp() {
+      const app = document.getElementById("app");
+      const user = getUser();
 
-      if (section === "history") {
-        title.textContent = "Historial";
-        subtitle.textContent = "Seguimiento de archivos procesados y trazabilidad.";
-        content.innerHTML = historySection(role);
-      }
+      app.innerHTML = `
+        <div class="app-shell">
+          <div class="dashboard-shell">
+            <aside class="sidebar">
+              <div class="sidebar-brand">
+                <div class="brand-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#d8b4fe" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 3H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V9z"></path>
+                    <path d="M14 3v6h6"></path>
+                    <path d="M9.5 13.5h5"></path>
+                    <path d="M9.5 16.5h5"></path>
+                  </svg>
+                </div>
+                <div>
+                  <div class="sidebar-title">DW Órdenes de Pago</div>
+                  <div class="sidebar-sub">Panel principal</div>
+                </div>
+              </div>
 
-      if (section === "users") {
-        title.textContent = "Usuarios y permisos";
-        subtitle.textContent = "Administración visual de permisos.";
-        content.innerHTML = usersSection(role);
-      }
+              <nav class="nav">
+                <button class="nav-btn ${state.section === "upload" ? "active" : ""}" data-section="upload">Subir archivo</button>
+                <button class="nav-btn ${state.section === "stats" ? "active" : ""}" data-section="stats">Estadísticas</button>
+                <button class="nav-btn ${state.section === "history" ? "active" : ""}" data-section="history">Historial</button>
+                <button class="nav-btn ${state.section === "users" ? "active" : ""}" data-section="users">Usuarios y permisos</button>
+              </nav>
 
-      document.querySelectorAll("[data-section]").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.section === section);
+              <div class="sidebar-footer">
+                <div class="user-chip">
+                  <strong>${escapeHtml(user?.name || user?.full_name || "Usuario")}</strong>
+                  <span>${escapeHtml(user?.email || "")}</span>
+                </div>
+
+                <button class="btn-danger" id="logoutBtn" type="button">Cerrar sesión</button>
+              </div>
+            </aside>
+
+            <main class="content">
+              <div class="topbar">
+                <div>
+                  <h2>${
+                    state.section === "upload" ? "Carga de documentos" :
+                    state.section === "stats" ? "Estadísticas" :
+                    state.section === "history" ? "Historial" :
+                    "Usuarios y permisos"
+                  }</h2>
+                  <p>Plataforma visual para gestión y seguimiento de órdenes de pago.</p>
+                </div>
+
+                <div class="actions">
+                  <button class="btn-secondary" type="button" onclick="location.reload()">Actualizar</button>
+                </div>
+              </div>
+
+              ${renderDashboardContent()}
+            </main>
+          </div>
+        </div>
+      `;
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.onclick = () => setSection(btn.dataset.section);
       });
+
+      const logoutBtn = document.getElementById("logoutBtn");
+      if (logoutBtn) logoutBtn.onclick = logout;
+
+      const btnSubir = document.getElementById("btnSubir");
+      if (btnSubir) btnSubir.onclick = handleUpload;
     }
 
-    function renderAuth(){
-      byId("root").innerHTML = authTemplate();
-
-      byId("tab_login")?.addEventListener("click", showLogin);
-      byId("tab_register")?.addEventListener("click", showRegister);
-      byId("btn_login")?.addEventListener("click", loginUser);
-      byId("btn_register")?.addEventListener("click", registerUser);
-
-      showLogin();
-    }
-
-    function renderDashboard(){
-      byId("root").innerHTML = dashboardTemplate();
-
-      document.querySelectorAll("[data-section]").forEach(btn => {
-        btn.addEventListener("click", () => renderSection(btn.dataset.section));
-      });
-
-      byId("btn_logout")?.addEventListener("click", logout);
-      renderSection(state.activeSection);
-    }
-
-    function showLogin(){
-      byId("login_panel")?.classList.remove("hidden");
-      byId("register_panel")?.classList.add("hidden");
-      byId("tab_login")?.classList.add("active");
-      byId("tab_register")?.classList.remove("active");
-      setFeedback("");
-    }
-
-    function showRegister(){
-      byId("register_panel")?.classList.remove("hidden");
-      byId("login_panel")?.classList.add("hidden");
-      byId("tab_register")?.classList.add("active");
-      byId("tab_login")?.classList.remove("active");
-      setFeedback("");
-    }
-
-    async function registerUser(){
-      const email = byId("reg_email")?.value.trim();
-      const full_name = byId("reg_name")?.value.trim();
-      const password = byId("reg_pass")?.value;
-
-      if (!email || !full_name || !password) {
-        setFeedback("Completá todos los campos para registrarte.", "#f4a2a2");
-        return;
-      }
-
-      try{
-        const res = await fetch("/api/auth/register", {
-          method:"POST",
-          headers:{ "Content-Type":"application/json" },
-          body: JSON.stringify({ email, full_name, password })
-        });
-
-        const data = await safeResponse(res);
-
-        if (!res.ok) {
-          setFeedback("Error al registrar: " + JSON.stringify(data), "#f4a2a2");
-          return;
-        }
-
-        setFeedback("Cuenta creada correctamente. Ahora iniciá sesión.");
-        showLogin();
-        byId("login_email").value = email;
-        byId("login_pass").value = password;
-      }catch(err){
-        setFeedback("Error al registrar: " + err, "#f4a2a2");
-      }
-    }
-
-    async function loginUser(){
-      const email = byId("login_email")?.value.trim();
-      const password = byId("login_pass")?.value;
-
-      if (!email || !password) {
-        setFeedback("Ingresá email y contraseña.", "#f4a2a2");
-        return;
-      }
-
-      try{
-        const res = await fetch("/api/auth/login", {
-          method:"POST",
-          headers:{ "Content-Type":"application/json" },
-          body: JSON.stringify({ email, password })
-        });
-
-        const data = await safeResponse(res);
-
-        if (!res.ok) {
-          setFeedback("Error al iniciar sesión: " + JSON.stringify(data), "#f4a2a2");
-          return;
-        }
-
-        localStorage.setItem("token", data.access_token);
-        state.token = data.access_token;
-
-        await loadMe();
-        renderDashboard();
-      }catch(err){
-        setFeedback("Error al iniciar sesión: " + err, "#f4a2a2");
-      }
-    }
-
-    async function loadMe(){
-      try{
-        const data = await api("/api/me");
-        state.user = data;
-      }catch(err){
-        state.user = null;
-        state.token = null;
-        localStorage.removeItem("token");
-      }
-    }
-
-    async function uploadInvoice(){
-      const file = byId("invoice_file")?.files?.[0];
-      const hint = byId("doc_hint")?.value || "";
-      const force = byId("force_ocr")?.checked || false;
-      const output = byId("upload_output");
-
-      if (!file) {
-        if (output) output.textContent = "Elegí un archivo primero.";
-        return;
-      }
-
-      const fd = new FormData();
-      fd.append("file", file);
-
-      const qs = new URLSearchParams();
-      if (hint) qs.set("document_type_hint", hint);
-      qs.set("force_ocr", String(force));
-
-      if (output) output.textContent = "Subiendo archivo y procesando...";
-
-      try{
-        const data = await api("/api/invoices?" + qs.toString(), {
-          method:"POST",
-          body: fd
-        });
-
-        if (output) output.textContent = JSON.stringify(data, null, 2);
-
-        state.uploads.unshift({
-          date: new Date().toLocaleString(),
-          filename: file.name,
-          user: state.user?.email || "usuario",
-          airflowOk: !!data?.airflow?.ok,
-          error: !data?.airflow?.ok,
-          invoice_uid: data?.invoice_uid || "-"
-        });
-        localStorage.setItem("uploads_mock", JSON.stringify(state.uploads));
-      }catch(err){
-        if (output) output.textContent = JSON.stringify(err, null, 2);
-
-        state.uploads.unshift({
-          date: new Date().toLocaleString(),
-          filename: file.name,
-          user: state.user?.email || "usuario",
-          airflowOk: false,
-          error: true,
-          invoice_uid: "-"
-        });
-        localStorage.setItem("uploads_mock", JSON.stringify(state.uploads));
-      }
-    }
-
-    function logout(){
-      localStorage.removeItem("token");
-      state.token = null;
-      state.user = null;
-      location.reload();
-    }
-
-    async function safeResponse(res){
-      const text = await res.text();
-      return safeJson(text);
-    }
-
-    async function boot(){
-      if (state.token) {
-        await loadMe();
-      }
-
-      if (state.token && state.user) {
-        renderDashboard();
+    function render() {
+      if (getToken()) {
+        renderApp();
       } else {
         renderAuth();
       }
     }
 
-    document.addEventListener("DOMContentLoaded", boot);
+    document.addEventListener("DOMContentLoaded", () => {
+      const token = getToken();
+
+      if (token) {
+        activarBackAlLogin();
+        renderApp();
+        loadHistory();
+      } else {
+        renderAuth();
+      }
+    });
   </script>
 </body>
 </html>

@@ -256,3 +256,42 @@ body{
     padding: 22px;
   }
 }
+
+.stat-card {
+  min-height: 140px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.stats-header-card {
+  padding: 24px;
+}
+
+.powerbi-card {
+  padding: 20px;
+}
+
+.powerbi-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.powerbi-frame-wrap {
+  width: 100%;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.02);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.02);
+}
+
+.powerbi-frame {
+  width: 100%;
+  height: 860px;
+  border: 0;
+  display: block;
+  background: #ffffff;
+}

@@ -2,6 +2,7 @@ import os
 import uuid
 import hashlib
 from pathlib import Path
+from typing import Optional, List, Dict, Any
 
 from fastapi import FastAPI, UploadFile, File, HTTPException, Header
 from fastapi.middleware.cors import CORSMiddleware
@@ -65,19 +66,17 @@ def api_login(payload: dict):
 
 
 @app.get("/api/me")
-def api_me(authorization: str | None = Header(default=None)):
+def api_me(authorization: Optional[str] = Header(default=None)):
     return get_current_user(authorization)
 
 
-@app.post("/api/invoices")
-async def upload_invoice(
-    force_ocr: bool = False,
-    document_type_hint: str | None = None,
-    authorization: str | None = Header(default=None),
-    file: UploadFile = File(...),
-):
-    user = get_current_user(authorization)
-
+def _save_file_and_trigger_dag(
+    *,
+    file: UploadFile,
+    user_email: str,
+    force_ocr: bool,
+    document_type_hint: Optional[str],
+) -> Dict[str, Any]:
     invoice_uid = str(uuid.uuid4())
 
     storage_dir = Path(settings.storage_dir)
@@ -88,7 +87,7 @@ async def upload_invoice(
     safe_name = f"{invoice_uid}.{ext}"
     target_path = storage_dir / safe_name
 
-    content = await file.read()
+    content = file.file.read()
     sha = hashlib.sha256(content).hexdigest()
     target_path.write_bytes(content)
 
@@ -122,7 +121,7 @@ async def upload_invoice(
         """,
         {
             "invoice_uid": invoice_uid,
-            "created_by_email": user["email"],
+            "created_by_email": user_email,
             "original_filename": original_name,
             "content_type": file.content_type or "application/octet-stream",
             "file_ext": ext,
@@ -154,10 +153,13 @@ async def upload_invoice(
                 "uid": invoice_uid,
             },
         )
-        raise HTTPException(
-            status_code=502,
-            detail={"invoice_uid": invoice_uid, "airflow": dag_resp},
-        )
+
+        return {
+            "ok": False,
+            "invoice_uid": invoice_uid,
+            "filename": original_name,
+            "airflow": dag_resp,
+        }
 
     run_id = dag_resp.get("dag_run_id") or dag_resp.get("run_id")
     if run_id:
@@ -172,14 +174,88 @@ async def upload_invoice(
         )
 
     return {
-        "status": 200,
+        "ok": True,
         "invoice_uid": invoice_uid,
+        "filename": original_name,
         "airflow": dag_resp,
     }
 
 
+@app.post("/api/invoices")
+async def upload_invoice(
+    force_ocr: bool = False,
+    document_type_hint: Optional[str] = None,
+    authorization: Optional[str] = Header(default=None),
+    file: UploadFile = File(...),
+):
+    user = get_current_user(authorization)
+
+    result = _save_file_and_trigger_dag(
+        file=file,
+        user_email=user["email"],
+        force_ocr=force_ocr,
+        document_type_hint=document_type_hint,
+    )
+
+    if not result["ok"]:
+        raise HTTPException(status_code=502, detail=result)
+
+    return {
+        "status": 200,
+        **result,
+    }
+
+
+@app.post("/api/invoices/bulk")
+async def upload_invoices_bulk(
+    force_ocr: bool = False,
+    document_type_hint: Optional[str] = None,
+    authorization: Optional[str] = Header(default=None),
+    files: List[UploadFile] = File(...),
+):
+    user = get_current_user(authorization)
+
+    if not files:
+        raise HTTPException(status_code=400, detail="Debe enviar al menos 1 archivo")
+
+    if len(files) > 10:
+        raise HTTPException(status_code=400, detail="Solo se permiten hasta 10 archivos por envío")
+
+    results: List[Dict[str, Any]] = []
+
+    for file in files:
+        try:
+            result = _save_file_and_trigger_dag(
+                file=file,
+                user_email=user["email"],
+                force_ocr=force_ocr,
+                document_type_hint=document_type_hint,
+            )
+            results.append(result)
+        except Exception as e:
+            results.append(
+                {
+                    "ok": False,
+                    "filename": file.filename or "documento",
+                    "error": str(e),
+                }
+            )
+
+    total = len(results)
+    ok_count = sum(1 for r in results if r.get("ok"))
+    error_count = total - ok_count
+
+    return {
+        "ok": error_count == 0,
+        "total": total,
+        "ok_count": ok_count,
+        "error_count": error_count,
+        "items": results,
+    }
+
+
 @app.get("/api/invoices/{invoice_uid}")
-def get_invoice(invoice_uid: str, authorization: str | None = Header(default=None)):
+def get_invoice(invoice_uid: str, authorization: Optional[str] = Header(default=None)):
     _ = get_current_user(authorization)
 
     row = exec_one(
@@ -206,7 +282,7 @@ def get_invoice(invoice_uid: str, authorization: str | None = Header(default=Non
 
 
 @app.get("/api/history")
-def get_history(authorization: str | None = Header(default=None)):
+def get_history(authorization: Optional[str] = Header(default=None)):
     user = get_current_user(authorization)
 
     role = user.get("role_name") or user.get("role") or "user"
